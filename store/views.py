@@ -9,7 +9,11 @@ from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from .forms import ProductoForm, UserRegisterForm, UserLoginForm
 from firebase_app import sync_user_to_firestore
-from .models import UserProfile
+from .models import UserProfile, User
+
+from django.contrib.auth.forms import PasswordChangeForm
+from django.contrib.auth import update_session_auth_hash
+
 
 # ---------------------------------------------------------------------------
 #  Choices locales para filtros (deben coincidir con lo que guarda tu modelo)
@@ -442,4 +446,31 @@ def account_data(request):
     }
     return render(request, "accounts/account_data.html", context)
 
+@login_required
+def account_security(request):
+    """
+    Página de seguridad de la cuenta: permite cambiar la contraseña
+    del usuario autenticado.
+    """
+    if request.method == "POST":
+        # Cargar el formulario con los datos enviados
+        form = PasswordChangeForm(request.user, request.POST)
+        if form.is_valid():
+            # Guardar la nueva contraseña
+            user = form.save()
+            # Mantener la sesión abierta después de cambiar la contraseña
+            update_session_auth_hash(request, user)
+            messages.success(request, "Tu contraseña se ha actualizado correctamente.")
+            # Recargar la misma página
+            return redirect("account_security")
+        else:
+            messages.error(request, "Por favor corrige los errores del formulario.")
+    else:
+        # GET: mostrar formulario vacío
+        form = PasswordChangeForm(request.user)
+
+    context = {
+        "form": form,
+    }
+    return render(request, "accounts/account_security.html", context)
 

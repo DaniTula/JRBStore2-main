@@ -115,29 +115,10 @@
                 <p class="small text-muted mb-3">
                   Configuración de contraseña y opciones de seguridad de la cuenta.
                 </p>
-                <button class="btn btn-outline-primary btn-sm w-100" disabled>
+                <a href="{% url 'account_security' %}"
+                  class="btn btn-outline-primary btn-sm w-100">
                   Configurar seguridad
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {# TARJETAS #}
-          <div class="col-12 col-md-6 col-xl-3">
-            <div class="card h-100 shadow-sm border-0">
-              <div class="card-body">
-                <div class="d-flex align-items-center mb-2">
-                  <div class="rounded-circle bg-success bg-opacity-10 text-success d-flex align-items-center justify-content-center me-2 px-2 py-1">
-                    💳
-                  </div>
-                  <h6 class="mb-0">Tarjetas</h6>
-                </div>
-                <p class="small text-muted mb-3">
-                  Guarda y administra los métodos de pago que utilizarás en la tienda.
-                </p>
-                <button class="btn btn-outline-primary btn-sm w-100" disabled>
-                  Administrar tarjetas
-                </button>
+                </a>
               </div>
             </div>
           </div>
