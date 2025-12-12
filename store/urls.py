@@ -28,4 +28,7 @@ urlpatterns = [
     path("accounts/logout/", views.logout_view, name="logout"),
     path("accounts/registro/", views.register, name="register"),
     path("mi-cuenta/", views.account_dashboard, name="account_dashboard"),
+
+    path("mi-cuenta/", views.dashboard, name="account_dashboard"),
+    path("mi-cuenta/datos/", views.account_data, name="account_data"),
 ]

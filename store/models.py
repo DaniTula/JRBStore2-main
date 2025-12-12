@@ -1,9 +1,8 @@
-# store/models.py
 import datetime
 from decimal import Decimal
-
 from django.db import models
 from django.core.validators import MinValueValidator, MaxValueValidator
+from django.contrib.auth.models import User
 
 
 class Genero(models.Model):
@@ -167,3 +166,13 @@ class Producto(models.Model):
 
             raise ValidationError({"valor": "El precio debe ser mayor a 0."})
 
+class UserProfile(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE)
+    rut = models.CharField("RUT", max_length=12, blank=True)
+    phone = models.CharField("Teléfono", max_length=20, blank=True)
+    display_name = models.CharField("Nombre elegido", max_length=150, blank=True)
+
+    def __str__(self) -> str:
+        return f"Perfil de {self.user.username}"
+    
+    

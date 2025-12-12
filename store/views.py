@@ -8,7 +8,8 @@ from .forms import ProductoForm
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from .forms import ProductoForm, UserRegisterForm, UserLoginForm
-
+from firebase_app import sync_user_to_firestore
+from .models import UserProfile
 
 # ---------------------------------------------------------------------------
 #  Choices locales para filtros (deben coincidir con lo que guarda tu modelo)
@@ -384,6 +385,61 @@ def account_dashboard(request):
     """
     return render(request, "accounts/dashboard.html", {})
 
+def get_or_create_profile(user: User) -> UserProfile:
+    profile, _ = UserProfile.objects.get_or_create(user=user)
+    return profile
 
+
+@login_required
+def dashboard(request):
+    # Esta es la vista que ya tienes para /mi-cuenta/
+    return render(request, "accounts/dashboard.html")
+
+
+@login_required
+def account_data(request):
+    user = request.user
+    profile = get_or_create_profile(user)
+
+    if request.method == "POST":
+        section = request.POST.get("section")
+
+        # 1) Nombre + apellido + RUT
+        if section == "identity":
+            user.first_name = request.POST.get("first_name", "").strip()
+            user.last_name = request.POST.get("last_name", "").strip()
+            profile.rut = request.POST.get("rut", "").strip()
+            user.save()
+            profile.save()
+            messages.success(request, "Datos de identidad actualizados.")
+
+        # 2) Nombre elegido
+        elif section == "display_name":
+            profile.display_name = request.POST.get("display_name", "").strip()
+            profile.save()
+            messages.success(request, "Nombre elegido actualizado.")
+
+        # 3) Email
+        elif section == "email":
+            user.email = request.POST.get("email", "").strip()
+            user.save()
+            messages.success(request, "Correo actualizado.")
+
+        # 4) Teléfono
+        elif section == "phone":
+            profile.phone = request.POST.get("phone", "").strip()
+            profile.save()
+            messages.success(request, "Teléfono actualizado.")
+
+        # Sincronizamos todo en Firebase
+        sync_user_to_firestore(user, profile)
+
+        return redirect("account_data")
+
+    context = {
+        "user": user,
+        "profile": profile,
+    }
+    return render(request, "accounts/account_data.html", context)
 
 

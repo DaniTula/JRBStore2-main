@@ -41,17 +41,15 @@
             <div class="list-group list-group-flush">
 
               <a href="#"
-                 class="list-group-item list-group-item-action active d-flex align-items-center">
+                class="list-group-item list-group-item-action d-flex align-items-center disabled">
                 <span class="me-2">🛒</span>
                 <span class="small">Mis compras</span>
               </a>
-
-              <a href="#"
-                 class="list-group-item list-group-item-action d-flex align-items-center">
+              <a href="{% url 'account_dashboard' %}"
+                class="list-group-item list-group-item-action d-flex align-items-center">
                 <span class="me-2">👤</span>
                 <span class="small">Mi perfil</span>
               </a>
-
               <a href="#"
                  class="list-group-item list-group-item-action d-flex align-items-center">
                 <span class="me-2">🎟️</span>
@@ -96,9 +94,10 @@
                 <p class="small mb-3">
                   <span class="text-muted">Correo:</span> {{ user.email|default:"—" }}
                 </p>
-                <button class="btn btn-outline-primary btn-sm w-100" disabled>
-                  Próximamente
-                </button>
+                <a href="{% url 'account_data' %}"
+                  class="btn btn-outline-primary btn-sm w-100">
+                  Ver y modificar datos
+                </a>
               </div>
             </div>
           </div>
