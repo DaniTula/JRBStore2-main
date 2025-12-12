@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}JRBStore2 - Productos{% endblock %}
+
+{% block content %}
+
+<!-- Navbar similar a la de la página principal,
+     pero sin barra de búsqueda y con el nombre del módulo en el centro -->
+<nav class="navbar navbar-dark bg-primary py-1">
+  <div class="container-fluid px-2">
+
+    <!-- Nombre de la tienda -->
+    <a class="navbar-brand fw-bold fs-5 me-2" href="{% url 'home' %}">
+      JRBStore
+    </a>
+
+    <!-- Nombre del módulo en el centro (solo en pantallas medianas hacia arriba) -->
+    <div class="flex-grow-1 d-none d-md-flex justify-content-center">
+      <span class="navbar-text text-white">
+        Módulo de stock en la tienda
+      </span>
+    </div>
+  </div>
+</nav>
+
+<div class="container py-3">
+
+  <!-- Botón para volver a la tienda, debajo de la barra -->
+  <div class="mb-3">
+    <a href="{% url 'home' %}" class="btn btn-outline-primary">
+      ← Volver a la tienda
+    </a>
+  </div>
+
+  <!-- Título y botón para crear producto -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Productos</h4>
+    <a href="{% url 'product_create' %}" class="btn btn-primary">
+      ➕ Agregar producto
+    </a>
+  </div>
+
+  <!-- Buscador (visual por ahora) -->
+  <form class="mb-3">
+    <div class="input-group">
+      <input type="text"
+             class="form-control"
+             placeholder="Buscar producto" />
+      <button class="btn btn-outline-secondary" type="button">
+        Buscar
+      </button>
+    </div>
+  </form>
+
+  <!-- Tabla de productos -->
+  <div class="table-responsive">
+    <table class="table table-striped table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Géneros</th>
+            <th>Consola</th>
+            <th>Formato</th>
+            <th>Estado</th>
+            <th>Precio</th>
+            <th>Imagen</th>
+            <th>Stock</th>
+            <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for producto in productos %}
+          <tr>
+            <td>{{ producto.id }}</td>
+            <td>{{ producto.nombre }}</td>
+            <td>{{ producto.generos.all|join:", " }}</td>
+            <td>{{ producto.plataforma }}</td>
+            <td>{{ producto.get_formato_display }}</td>
+            <td>{{ producto.get_estado_display }}</td>
+            <td>${{ producto.valor }}</td>
+            <td>
+              {% if producto.imagen %}
+                <img src="{{ producto.imagen.url }}"
+                     alt="{{ producto.nombre }}"
+                     class="img-thumbnail"
+                     style="max-width: 60px;" />
+              {% else %}
+                <span class="text-muted">Sin imagen</span>
+              {% endif %}
+            </td>
+            <td>{{ producto.stock }}</td>
+            <td>
+              <a href="{% url 'product_edit' producto.pk %}" class="btn btn-sm btn-warning">
+                ✏️
+              </a>
+              <a href="{% url 'product_delete' producto.pk %}" class="btn btn-sm btn-danger">
+                🗑️
+              </a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="9" class="text-center text-muted">
+              No hay productos registrados aún.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}
+
