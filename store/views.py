@@ -10,6 +10,8 @@ from django.contrib.auth.decorators import login_required
 from .forms import ProductoForm, UserRegisterForm, UserLoginForm
 from firebase_app import sync_user_to_firestore
 from .models import UserProfile, User
+from .forms import AddressForm
+from .models import UserAddress
 
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth import update_session_auth_hash
@@ -474,3 +476,35 @@ def account_security(request):
     }
     return render(request, "accounts/account_security.html", context)
 
+@login_required
+def account_addresses(request):
+    """
+    Página para administrar direcciones del usuario actual.
+    - Lista de direcciones del usuario.
+    - Formulario para crear una nueva dirección.
+    """
+    user = request.user
+    addresses = UserAddress.objects.filter(user=user)
+
+    if request.method == "POST":
+        form = AddressForm(request.POST)
+        if form.is_valid():
+            address: UserAddress = form.save(commit=False)
+            address.user = user
+
+            # Si marca como principal, desmarcamos las demás
+            if address.is_default:
+                UserAddress.objects.filter(user=user, is_default=True).update(
+                    is_default=False
+                )
+
+            address.save()
+            return redirect("account_addresses")
+    else:
+        form = AddressForm()
+
+    context = {
+        "addresses": addresses,
+        "form": form,
+    }
+    return render(request, "accounts/account_addresses.html", context)

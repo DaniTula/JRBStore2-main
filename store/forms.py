@@ -1,7 +1,7 @@
 import datetime
 from decimal import Decimal
 from django import forms
-from .models import Producto, Genero
+from .models import Producto, Genero, UserAddress
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.contrib.auth.models import User
 
@@ -181,3 +181,59 @@ class UserLoginForm(AuthenticationForm):
             attrs={"class": "form-control", "placeholder": "Ingresa tu contraseña"}
         ),
     )
+
+class AddressForm(forms.ModelForm):
+    """
+    Formulario Bootstrap para agregar/editar direcciones.
+    """
+
+    class Meta:
+        model = UserAddress
+        fields = [
+            "street",
+            "without_number",
+            "region",
+            "comuna",
+            "apartment",
+            "extra_instructions",
+            "home_type",
+            "contact_name",
+            "contact_phone",
+            "is_default",
+        ]
+        labels = {
+            "street": "Calle y número",
+            "without_number": "Mi calle no tiene número",
+            "region": "Región",
+            "comuna": "Comuna",
+            "apartment": "Departamento (opcional)",
+            "extra_instructions": "Indicaciones para la entrega (opcional)",
+            "home_type": "Tipo de domicilio",
+            "contact_name": "Nombre y apellido",
+            "contact_phone": "Teléfono",
+            "is_default": "Usar como dirección principal",
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        # Aplicar clases Bootstrap a todos los campos
+        for name, field in self.fields.items():
+            if isinstance(field.widget, (forms.TextInput, forms.Textarea, forms.Select)):
+                field.widget.attrs.setdefault("class", "form-control")
+            elif isinstance(field.widget, forms.CheckboxInput):
+                field.widget.attrs.setdefault("class", "form-check-input")
+
+        # Ajustes específicos
+        self.fields["extra_instructions"].widget = forms.Textarea(
+            attrs={
+                "class": "form-control",
+                "rows": 2,
+                "maxlength": 255,
+                "placeholder": "Ej.: Entre calles, color del edificio, no tiene timbre...",
+            }
+        )
+        self.fields["home_type"].widget = forms.RadioSelect(
+            choices=self.Meta.model.HOME_TYPE_CHOICES
+        )
+        self.fields["home_type"].widget.attrs["class"] = "form-check-input"

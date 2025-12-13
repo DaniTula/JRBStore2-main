@@ -3,6 +3,7 @@ from decimal import Decimal
 from django.db import models
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.contrib.auth.models import User
+from django.conf import settings
 
 
 class Genero(models.Model):
@@ -174,5 +175,62 @@ class UserProfile(models.Model):
 
     def __str__(self) -> str:
         return f"Perfil de {self.user.username}"
-    
-    
+
+class UserAddress(models.Model):
+    """
+    Dirección de envío asociada a un usuario.
+    También se sincroniza en Firestore en users/{user_id}/addresses/{address_id}.
+    """
+    HOME_TYPE_CHOICES = [
+        ("residencial", "Residencial"),
+        ("laboral", "Laboral"),
+    ]
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="addresses",
+    )
+
+    # Parte superior del formulario
+    street = models.CharField("Calle y número", max_length=255)
+    without_number = models.BooleanField(
+        "Mi calle no tiene número", default=False
+    )
+
+    region = models.CharField(max_length=100)
+    comuna = models.CharField(max_length=100)
+
+    apartment = models.CharField(
+        "Departamento (opcional)", max_length=50, blank=True
+    )
+    extra_instructions = models.CharField(
+        "Indicaciones para la entrega (opcional)",
+        max_length=255,
+        blank=True,
+    )
+
+    home_type = models.CharField(
+        "Tipo de domicilio",
+        max_length=20,
+        choices=HOME_TYPE_CHOICES,
+        default="residencial",
+    )
+
+    contact_name = models.CharField("Nombre y apellido", max_length=150)
+    contact_phone = models.CharField("Teléfono", max_length=30)
+
+    is_default = models.BooleanField(
+        "Dirección principal", default=False, help_text="Usar por defecto"
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Dirección"
+        verbose_name_plural = "Direcciones"
+        ordering = ["-is_default", "-created_at"]
+
+    def __str__(self):
+        return f"{self.street} ({self.comuna}) - {self.user}"

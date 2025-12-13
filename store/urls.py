@@ -32,4 +32,5 @@ urlpatterns = [
     path("mi-cuenta/", views.dashboard, name="account_dashboard"),
     path("mi-cuenta/datos/", views.account_data, name="account_data"),
     path('mi-cuenta/seguridad/', views.account_security, name='account_security'),
+     path("mi-cuenta/direcciones/", views.account_addresses, name="account_addresses"),
 ]

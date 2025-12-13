@@ -1,7 +1,7 @@
 import logging
 from django.db.models.signals import post_save, post_delete
 from django.dispatch import receiver
-from .models import Producto
+from .models import Producto, UserAddress
 from firebase_app import get_db
 from django.contrib.auth.models import User
 
@@ -88,3 +88,42 @@ def sync_user_to_firestore(sender, instance, created, **kwargs):
 
     # Si es nuevo o se actualiza, usamos set con merge
     doc_ref.set(data, merge=True)
+
+@receiver(post_save, sender=UserAddress)
+def sync_address_to_firestore(sender, instance: UserAddress, **kwargs):
+    """
+    Guarda/actualiza la dirección en Firestore:
+    users/{user_id}/addresses/{address_id}
+    """
+    db = get_db()
+    user_doc = db.collection("users").document(str(instance.user.id))
+    addr_doc = user_doc.collection("addresses").document(str(instance.id))
+
+    addr_doc.set(
+        {
+            "street": instance.street,
+            "without_number": instance.without_number,
+            "region": instance.region,
+            "comuna": instance.comuna,
+            "apartment": instance.apartment,
+            "extra_instructions": instance.extra_instructions,
+            "home_type": instance.home_type,
+            "contact_name": instance.contact_name,
+            "contact_phone": instance.contact_phone,
+            "is_default": instance.is_default,
+            "created_at": instance.created_at.isoformat(),
+            "updated_at": instance.updated_at.isoformat(),
+        },
+        merge=True,
+    )
+
+
+@receiver(post_delete, sender=UserAddress)
+def delete_address_from_firestore(sender, instance: UserAddress, **kwargs):
+    """
+    Elimina la dirección de Firestore cuando se borra en Django.
+    """
+    db = get_db()
+    user_doc = db.collection("users").document(str(instance.user.id))
+    addr_doc = user_doc.collection("addresses").document(str(instance.id))
+    addr_doc.delete()
